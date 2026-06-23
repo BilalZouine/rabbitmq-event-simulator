@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RabbitMQ Event Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>RabbitMQ Event Simulator</h1>
+
+    <div class="card">
+        <h2>Connection</h2>
+
+        <input id="host" value="localhost" placeholder="Host">
+        <input id="port" value="5672" placeholder="Port">
+        <input id="username" value="guest" placeholder="Username">
+        <input id="password" value="guest" type="password" placeholder="Password">
+        <input id="vhost" value="/" placeholder="Virtual Host">
+        <input id="exchangeName" value="aerix.events" placeholder="Exchange">
+
+        <select id="exchangeType">
+            <option>topic</option>
+            <option>direct</option>
+            <option>fanout</option>
+            <option>headers</option>
+        </select>
+
+        <button onclick="connectRabbit()">Connect</button>
+        <button onclick="disconnectRabbit()">Disconnect</button>
+
+        <p id="status">🔴 Disconnected</p>
+    </div>
+
+    <div class="card">
+        <h2>Event</h2>
+
+        <input id="routingKey"
+               value="identity.user.created"
+               placeholder="Routing Key">
+
+        <input id="eventType"
+               value="USER_CREATED"
+               placeholder="Event Type">
+
+        <input id="source"
+               value="identity-service"
+               placeholder="Source">
+
+        <input id="correlationId"
+               placeholder="Correlation ID">
+
+        <h3>Payload</h3>
+
+        <div id="payloadFields"></div>
+
+        <button onclick="addPayloadField()">
+            + Add Field
+        </button>
+
+        <h3>Headers</h3>
+
+        <div id="headerFields"></div>
+
+        <button onclick="addHeaderField()">
+            + Add Header
+        </button>
+
+        <br><br>
+
+        <button onclick="publishEvent()">
+            Publish Event
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>Logs</h2>
+        <div id="logs"></div>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
