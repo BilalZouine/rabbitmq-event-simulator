@@ -10,7 +10,7 @@
 
     <h1>RabbitMQ Event Simulator</h1>
 
-    <div class="card">
+    <div class="card" id="connectionCard">
         <h2>Connection</h2>
 
         <input id="host" value="localhost" placeholder="Host">
@@ -29,6 +29,21 @@
 
         <button onclick="connectRabbit()">Connect</button>
         <button onclick="disconnectRabbit()">Disconnect</button>
+
+	<button
+	    id="connectBtn"
+	    class="primary-btn"
+	    onclick="connectRabbit()">
+	    Connect
+	</button>
+
+	<button
+	    id="disconnectBtn"
+	    class="disconnect-btn"
+	    onclick="disconnectRabbit()"
+	    disabled>
+	    Disconnect
+	</button>
 
         <p id="status">🔴 Disconnected</p>
     </div>

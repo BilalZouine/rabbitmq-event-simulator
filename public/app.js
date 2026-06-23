@@ -1,12 +1,29 @@
-function log(message) {
+
+const connectBtn = document.getElementById("connectBtn");
+const disconnectBtn = document.getElementById("disconnectBtn");
+const connectionCard = document.getElementById("connectionCard");
+const status = document.getElementById("status");
+
+
+function log(message, success = true) {
+
     const logs = document.getElementById("logs");
 
-    logs.innerHTML += `
-        <div>[${new Date().toLocaleTimeString()}] ${message}</div>
-    `;
+    const div = document.createElement("div");
+
+    div.className = success
+        ? "log-success"
+        : "log-error";
+
+    div.innerHTML =
+        `[${new Date().toLocaleTimeString()}] ${message}`;
+
+    logs.appendChild(div);
 
     logs.scrollTop = logs.scrollHeight;
 }
+
+
 
 function addPayloadField() {
     const container = document.getElementById("payloadFields");
@@ -40,44 +57,80 @@ function addHeaderField() {
 
 async function connectRabbit() {
 
-    const response = await fetch("/api/connect", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            host: host.value,
-            port: port.value,
-            username: username.value,
-            password: password.value,
-            virtualHost: vhost.value,
-            exchangeName: exchangeName.value,
-            exchangeType: exchangeType.value,
-            durable: true
-        })
-    });
+    connectBtn.disabled = true;
 
-    const result = await response.json();
+    try {
 
-    if (result.success) {
-        status.innerText = "🟢 Connected";
-        log(result.message);
-    } else {
-        log(result.message);
+        const response = await fetch("/api/connect", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                host: host.value,
+                port: port.value,
+                username: username.value,
+                password: password.value,
+                virtualHost: vhost.value,
+                exchangeName: exchangeName.value,
+                exchangeType: exchangeType.value,
+                durable: true
+            })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.message);
+        }
+
+        status.innerHTML = "🟢 Connected";
+
+        log("Connected to RabbitMQ", true);
+
+        connectBtn.disabled = true;
+        disconnectBtn.disabled = false;
+
+        // Auto collapse panel
+        setTimeout(() => {
+            connectionCard.style.display = "none";
+        }, 1000);
+
+    } catch (error) {
+
+        connectBtn.disabled = false;
+
+        status.innerHTML = "🔴 Connection failed";
+
+        log(error.message, false);
     }
 }
 
+
 async function disconnectRabbit() {
 
-    const response = await fetch("/api/disconnect", {
-        method: "POST"
-    });
+    try {
 
-    const result = await response.json();
+        const response = await fetch("/api/disconnect", {
+            method: "POST"
+        });
 
-    status.innerText = "🔴 Disconnected";
+        const result = await response.json();
 
-    log(result.message);
+        status.innerHTML = "🔴 Disconnected";
+
+        log("Disconnected from RabbitMQ", true);
+
+        connectBtn.disabled = false;
+        disconnectBtn.disabled = true;
+
+        // Show form again
+        connectionCard.style.display = "block";
+
+    } catch (error) {
+
+        log(error.message, false);
+    }
 }
 
 async function publishEvent() {
