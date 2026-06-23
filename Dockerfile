@@ -14,7 +14,7 @@ RUN npm install --omit=dev
 COPY . .
 
 # Expose application port
-EXPOSE 3000
+EXPOSE 8765
 
 # Start application
 CMD ["npm", "start"]
